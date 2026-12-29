@@ -22,6 +22,8 @@ const selectedCategory = ref('All')
 const favoritesOnly = ref(false)
 const modalOpen = ref(false)
 const editingId = ref(null)
+const categoryMode = ref('existing')
+const newCategory = ref('')
 
 const emptyForm = () => ({
   english: '',
@@ -68,6 +70,8 @@ function openCreateModal() {
   editingId.value = null
   form.value = emptyForm()
   modalOpen.value = true
+  categoryMode.value = 'existing'
+  newCategory.value = ''
 }
 
 function openEditModal(term) {
@@ -84,6 +88,13 @@ function openEditModal(term) {
     tagsText: (term.tags || []).join(', '),
     favorite: term.favorite
   }
+  categoryMode.value = store.categories.includes(term.category)
+      ? 'existing'
+      : 'new'
+
+  newCategory.value = categoryMode.value === 'new'
+      ? term.category
+      : ''
 
   modalOpen.value = true
 }
@@ -94,6 +105,15 @@ async function saveTerm() {
     return
   }
 
+  const finalCategory = categoryMode.value === 'new'
+      ? newCategory.value.trim()
+      : form.value.category.trim()
+
+  if (!finalCategory) {
+    alert('Please choose or enter a category.')
+    return
+  }
+
   const data = {
     english: form.value.english.trim(),
     russian: form.value.russian.trim(),
@@ -101,7 +121,7 @@ async function saveTerm() {
     definitionRu: form.value.definitionRu.trim(),
     exampleEn: form.value.exampleEn.trim(),
     exampleRu: form.value.exampleRu.trim(),
-    category: form.value.category.trim() || 'General',
+    category: finalCategory,
     tags: form.value.tagsText
         .split(',')
         .map(tag => tag.trim())
@@ -247,10 +267,11 @@ async function toggleFavorite(term) {
 
           <div class="card-actions">
             <button
+                type="button"
                 class="icon-button favorite-button"
                 :class="{ selected: term.favorite }"
-                title="Toggle favorite"
-                @click="toggleFavorite(term)"
+                :title="term.favorite ? 'Remove from favorites' : 'Add to favorites'"
+                @click.stop="toggleFavorite(term)"
             >
               <Star :size="17" />
             </button>
@@ -321,7 +342,6 @@ async function toggleFavorite(term) {
     <div
         v-if="modalOpen"
         class="modal-overlay"
-        @click.self="modalOpen = false"
     >
       <div class="term-modal">
         <div class="modal-header">
@@ -351,7 +371,30 @@ async function toggleFavorite(term) {
 
             <label class="full-width">
               Category
-              <input v-model="form.category" placeholder="Safety, Crew, Aircraft..." />
+
+              <select v-model="categoryMode">
+                <option value="existing">Choose existing category</option>
+                <option value="new">Create new category</option>
+              </select>
+
+              <select
+                  v-if="categoryMode === 'existing'"
+                  v-model="form.category"
+              >
+                <option
+                    v-for="category in store.categories"
+                    :key="category"
+                    :value="category"
+                >
+                  {{ category }}
+                </option>
+              </select>
+
+              <input
+                  v-else
+                  v-model="newCategory"
+                  placeholder="Enter new category..."
+              />
             </label>
 
             <label class="full-width">

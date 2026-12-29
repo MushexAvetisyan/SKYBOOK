@@ -2,6 +2,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Dashboard from '../views/Dashboard.vue'
 import Terminology from '../views/Terminology.vue'
+import Flashcards from '../views/Flashcards.vue'
+import Notes from '../views/Notes.vue'
 
 const Placeholder = {
     props: ['title'],
@@ -20,8 +22,8 @@ const routes = [
     { path: '/', component: Dashboard },
     { path: '/terminology', component: Terminology },
     { path: '/procedures', component: Placeholder, props: { title: 'Procedures / Процедуры' } },
-    { path: '/flashcards', component: Placeholder, props: { title: 'Flashcards / Карточки' } },
-    { path: '/notes', component: Placeholder, props: { title: 'Notes / Заметки' } },
+    { path: '/flashcards', component: Flashcards },
+    { path: '/notes', component: Notes },
     { path: '/references', component: Placeholder, props: { title: 'Reference Library / Справочники' } },
     { path: '/photos', component: Placeholder, props: { title: 'Photo Library / Фотографии' } },
     { path: '/pdf-library', component: Placeholder, props: { title: 'PDF Library / PDF книги' } },
